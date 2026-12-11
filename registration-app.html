@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700&family=Lato:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2e6b25;
+  --accent: #d7262e;
+  --bg: #3a2a1c;
+  --surface: #fffdf7;
+  --text: #1d2b1e;
+  --radius: 14px;
+  --font-head: 'Cinzel', serif;
+  --font-body: 'Nunito', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--page-text);
+  background:
+    radial-gradient(1200px 600px at 15% 0%, rgba(255,255,255,.12), transparent 60%),
+    var(--bg);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Background animation */
+.snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.snow[hidden] { display: none; }
+.snow span { position: absolute; color: #fff; }
+.snow.snow-mode span { top: -5%; opacity: .75; animation: fall linear infinite; }
+.snow.stars span { animation: twinkle ease-in-out infinite; opacity: .2; }
+@keyframes fall { to { transform: translateY(110vh); } }
+@keyframes twinkle {
+  0%, 100% { opacity: .15; transform: scale(.8); }
+  50% { opacity: .95; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+.topbar { display: flex; justify-content: flex-end; padding: 12px 20px 0; position: relative; z-index: 1; }
+.topbar[hidden] { display: none; }
+.btn-top {
+  background: var(--btn-top-bg); color: var(--btn-top-fg); border: 1px solid var(--btn-top-bg); font-weight: 700;
+  border-radius: 999px; padding: 7px 16px; font: inherit; font-size: .85rem; cursor: pointer;
+}
+.btn-top:hover { filter: brightness(1.12); }
+
+.app {
+  position: relative; z-index: 1;
+  display: grid; gap: 18px; align-items: start;
+  padding: 16px 20px 28px;
+  grid-template-columns: 330px minmax(0, 1fr) 340px;
+}
+.app.panel-right { grid-template-columns: minmax(0, 1fr) 340px 330px; }
+.app.panel-right .panel { order: 3; }
+.app.panel-right .stats { order: 2; }
+.app.no-stats { grid-template-columns: 330px minmax(0, 1fr); }
+.app.panel-right.no-stats { grid-template-columns: minmax(0, 1fr) 330px; }
+.app.no-stats .stats { display: none; }
+
+.card {
+  background: var(--surface); color: var(--text);
+  border-radius: var(--radius); border-top: 5px solid var(--accent);
+  box-shadow: 0 12px 30px rgba(0,0,0,.28); padding: 16px;
+}
+.hero img, .hero-ph { width: 100%; height: 230px; border-radius: calc(var(--radius) - 4px); }
+.hero img { object-fit: cover; display: block; }
+.hero-ph[hidden] { display: none; }
+.hero-ph {
+  display: grid; place-items: center; text-align: center; padding: 20px;
+  font-family: var(--font-head); color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+}
+
+.event {
+  margin-top: 14px; padding: 16px 12px; text-align: center;
+  border-top: 4px solid var(--accent); border-radius: var(--radius);
+  background: linear-gradient(#fff, #f2f7ee);
+}
+.event h1 { font-family: var(--font-head); color: var(--title-color); font-size: 1.45rem; line-height: 1.2; margin: 0 0 6px; }
+.event h2 { font-family: var(--font-head); color: var(--subtitle-color); font-size: 1.05rem; line-height: 1.3; margin: 0 0 8px; }
+.event .date { color: var(--accent); font-weight: 700; font-size: .9rem; margin: 0 0 4px; }
+.event .meta { font-size: .9rem; margin: 2px 0; }
+
+.form-title { font-family: var(--font-head); color: var(--form-title-color); text-align: center; font-size: 1.15rem; margin: 18px 0 10px; }
+.fg { margin-bottom: 10px; }
+.fg[hidden] { display: none; }
+.flabel { display: block; font-size: .82rem; font-weight: 700; color: var(--primary); margin: 0 0 4px 2px; }
+.field {
+  display: flex; align-items: stretch;
+  border: 1px solid #cfd8c9; border-radius: 10px; overflow: hidden; background: #fff;
+}
+.field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(46,107,37,.18); }
+.field .ico {
+  width: 40px; display: grid; place-items: center; flex: none;
+  background: #eef4ea; color: var(--primary); font-weight: 700;
+}
+.field input, .field select {
+  flex: 1; min-width: 0; border: 0; padding: 11px 10px;
+  font: inherit; color: var(--text); background: transparent; outline: none;
+}
+.btn-save {
+  display: block; margin: 14px auto 0; background: var(--accent); color: #fff;
+  border: 0; border-radius: 999px; padding: 12px 36px;
+  font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.2);
+}
+.btn-save:hover { filter: brightness(1.08); }
+.msg { min-height: 20px; text-align: center; font-size: .9rem; margin: 8px 0 0; }
+.msg.err { color: var(--accent); font-weight: 700; }
+.msg.ok { color: var(--primary); font-weight: 700; }
+.pill-wrap { text-align: center; margin-top: 10px; }
+.pill { display: inline-block; background: #fff; color: var(--text); border-radius: 999px; padding: 8px 18px; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.pill b { color: var(--accent); }
+.note { text-align: center; font-size: .88rem; line-height: 1.6; margin: 14px 0 0; }
+
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.toolbar label { color: var(--page-text); font-size: .92rem; display: flex; align-items: center; gap: 8px; }
+.toolbar select, .toolbar input {
+  font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid #cfd8c9; background: #fff; color: var(--text);
+}
+.toolbar input[type="search"] { width: 200px; }
+.table-wrap { background: var(--surface); color: var(--text); border-radius: var(--radius); overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: var(--primary); color: #fff; text-align: left; padding: 12px 10px;
+  font-family: var(--font-head); font-weight: 600; font-size: .92rem;
+  border-bottom: 3px solid var(--accent); white-space: nowrap;
+}
+td { padding: 10px; border-bottom: 1px solid #e3eadf; font-size: .92rem; }
+tbody tr:nth-child(even) td { background: #f4f8f1; }
+td.empty { text-align: center; padding: 26px; color: #666; }
+.no-section .c-section, .no-bus .c-bus { display: none; }
+.footbar { height: 14px; background: var(--primary); }
+.pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; color: var(--page-text); font-size: .92rem; }
+.pages { display: flex; gap: 6px; flex-wrap: wrap; }
+.pg { background: #fff; color: var(--primary); border: 1px solid #cfd8c9; border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; min-width: 38px; }
+.pg.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.pg:disabled { opacity: .5; cursor: default; }
+.gap { padding: 7px 4px; color: var(--page-text); }
+
+.stat-card {
+  background: var(--surface); color: var(--text); border-radius: var(--radius);
+  border-top: 5px solid var(--accent); overflow: hidden; margin-bottom: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+.stat-card[hidden] { display: none; }
+.stat-head { background: var(--primary); color: #fff; display: flex; align-items: center; padding: 12px 14px; font-family: var(--font-head); font-weight: 600; font-size: .95rem; }
+.stat-head span:first-child, .stat-row span:first-child { flex: 1; }
+.stat-row { display: flex; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e3eadf; font-size: .92rem; }
+.stat-row span:not(:first-child), .stat-head span:not(:first-child) { width: 80px; text-align: center; }
+.stat-row.total { background: #fbeaea; font-weight: 700; border-top: 3px solid var(--accent); }
+.over { color: var(--accent); font-weight: 700; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%);
+  background: #1d2b1e; color: #fff; padding: 10px 18px; border-radius: 999px;
+  transition: transform .3s ease; z-index: 60; font-size: .92rem;
+}
+.toast.show { transform: translate(-50%, 0); }
+
+/* Backend */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 50; overflow: auto; padding: 24px 14px; }
+.overlay.open { display: block; }
+.sheet { max-width: 860px; margin: 0 auto; background: #fff; color: #1d2b1e; border-radius: var(--radius); padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.sheet h2 { font-family: var(--font-head); color: var(--primary); margin: 0; }
+.sheet p { font-size: .92rem; line-height: 1.5; }
+.sheet label { display: block; font-size: .8rem; font-weight: 700; margin: 12px 0 4px; }
+.sheet input[type="text"], .sheet input[type="password"], .sheet input[type="number"], .sheet select, .sheet textarea {
+  width: 100%; padding: 9px; border: 1px solid #cfd8c9; border-radius: 8px; font: inherit; color: inherit;
+}
+.sheet textarea { min-height: 90px; resize: vertical; }
+.sheet textarea.csv { font-family: monospace; font-size: .8rem; min-height: 180px; background: #fbfaf5; }
+.sheet input[type="color"] { width: 100%; height: 40px; border: 1px solid #cfd8c9; border-radius: 8px; padding: 2px; background: #fff; }
+.sheet input[type="file"] { font: inherit; font-size: .85rem; max-width: 100%; }
+.sheet .check { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 12px 0 4px; }
+.sheet .check input { width: 18px; height: 18px; }
+.sheet .hint { font-size: .8rem; color: #6a6a6a; margin: 4px 0 0; }
+.sheet .upload-box { background: #fbf7ee; border: 1px dashed #cdbf9c; border-radius: 10px; padding: 12px; margin-top: 12px; }
+.sheet .upload-box label { margin-top: 10px; }
+.font-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; border: 1px solid #e7e0cc; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: .95rem; }
+.sheet .upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.sheet img.thumb { display: block; max-width: 220px; max-height: 120px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
+.sec-title { font-family: var(--font-head); color: var(--primary); margin: 22px 0 2px; border-bottom: 2px solid #e3eadf; padding-bottom: 4px; font-size: 1.05rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.btn { border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
+.btn.alt { background: #e7ece4; color: #1d2b1e; }
+.btn.danger { background: var(--accent); color: #fff; }
+.sheet .table-wrap { box-shadow: none; border: 1px solid #e3eadf; }
+.sheet table th { font-size: .8rem; padding: 8px; }
+.sheet table td { padding: 8px; font-size: .85rem; }
+.kpis { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 4px; }
+.kpi { background: #fbf7ee; border: 1px solid #e7e0cc; border-radius: 10px; padding: 10px 14px; min-width: 140px; }
+.kpi b { display: block; font-size: 1.4rem; color: var(--accent); }
+.kpi span { font-size: .8rem; color: #555; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stats-grid .wide { grid-column: 1 / -1; }
+
+@media (max-width: 1100px) {
+  .app, .app.panel-right, .app.no-stats, .app.panel-right.no-stats { grid-template-columns: 1fr; }
+  .app .panel, .app .stats, .app.panel-right .panel, .app.panel-right .stats { order: 0; }
+  .app.no-stats .stats { display: none; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .stats .stat-card { margin-bottom: 0; }
+}
+@media (max-width: 720px) {
+  .stats { grid-template-columns: 1fr; }
+  .sheet .stats-grid { grid-template-columns: 1fr; }
+  .toolbar input[type="search"] { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" hidden></div>
+
+<div class="topbar" id="topbar" hidden>
+  <button class="btn-top" id="open-admin" type="button">Backend</button>
+</div>
+
+<main class="app" id="app">
+  <aside class="card panel" id="panel">
+    <div class="hero">
+      <img id="hero" alt="" hidden>
+      <div id="hero-ph" class="hero-ph" hidden></div>
+    </div>
+
+    <div class="event">
+      <h1 id="ev-title"></h1>
+      <h2 id="ev-sub"></h2>
+      <p class="date" id="ev-date"></p>
+      <p class="meta" id="ev-venue"></p>
+      <p class="meta" id="ev-addr"></p>
+    </div>
+
+    <h3 class="form-title" id="form-title"></h3>
+
+    <form id="reg-form" novalidate>
+      <div class="fg" id="fg-first">
+        <label class="flabel" id="lb-first" for="f-first"></label>
+        <div class="field"><span class="ico">&#9998;</span><input id="f-first" autocomplete="off"></div>
+      </div>
+      <div class="fg" id="fg-last">
+        <label class="flabel" id="lb-last" for="f-last"></label>
+        <div class="field"><span class="ico">&#9998;</span><input id="f-last" autocomplete="off"></div>
+      </div>
+      <div class="fg" id="fg-section">
+        <label class="flabel" id="lb-section" for="f-section"></label>
+        <div class="field"><span class="ico">&#9873;</span><select id="f-section"></select></div>
+      </div>
+      <div class="fg" id="fg-bus">
+        <label class="flabel" id="lb-bus" for="f-bus"></label>
+        <div class="field"><span class="ico">&#8962;</span><select id="f-bus"></select></div>
+      </div>
+      <button class="btn-save" id="save-btn" type="submit"></button>
+    </form>
+    <p class="msg" id="form-msg"></p>
+
+    <div class="pill-wrap"><span class="pill"><b id="count">0</b> Latest # of registrations</span></div>
+    <p class="note" id="ev-note"></p>
+  </aside>
+
+  <section class="main">
+    <div class="toolbar">
+      <label>Show
+        <select id="page-size">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+        entries
+      </label>
+      <label>Search:
+        <input id="search" type="search" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th id="th-last">Last Name</th>
+              <th id="th-first">First Name</th>
+              <th id="th-section" class="c-section">Section</th>
+              <th id="th-bus" class="c-bus">Bus Service</th>
+              <th>Reg. Date</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="footbar"></div>
+    </div>
+
+    <div class="pager">
+      <span id="info"></span>
+      <div class="pages" id="pages"></div>
+    </div>
+  </section>
+
+  <aside class="stats" id="stats">
+    <div class="stat-card" id="sec-stats"></div>
+    <div class="stat-card" id="bus-stats"></div>
+  </aside>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY_CFG = 'reg-app-config-v2';
+const KEY_REG = 'reg-app-regs-v1';
+
+const DEFAULTS = {
+  theme: {
+    primary: '#2e6b25', accent: '#d7262e', bg: '#3a2a1c', surface: '#fffdf7',
+    text: '#1d2b1e', radius: 14, headingFont: 'Cinzel', bodyFont: 'Nunito',
+    pageText: '#ffffff', titleColor: '#d7262e', subtitleColor: '#2e6b25', formTitleColor: '#d7262e'
+  },
+  content: {
+    title: 'Test Title',
+    subtitle: 'Test Subtitle',
+    dateLine: 'Test Date and Time',
+    venue: 'Test Venue',
+    address: 'Test Address',
+    note: 'Test Footer Note',
+    formTitle: 'Test Form Heading',
+    buttonText: 'Save entry',
+    image: ''
+  },
+  layout: { panelSide: 'left', animation: 'snow', showStats: true, showDetails: true, pageSize: 10, passcode: 'admin' },
+  fields: {
+    first: { visible: true, label: 'First name' },
+    last: { visible: true, label: 'Last name' },
+    section: { visible: true, label: 'Section' },
+    bus: { visible: true, label: 'Bus Pick-Up Points' }
+  },
+  customFonts: [],
+  sections: [],
+  buses: []
+};
+
+// Backend fields. Each row becomes an editable control in the Backend.
+const FIELDS = [
+  { group: 'Theme', path: 'theme.primary', label: 'Primary color (headers, buttons)', type: 'color' },
+  { path: 'theme.accent', label: 'Accent color (title, red bars, button)', type: 'color' },
+  { path: 'theme.bg', label: 'Page background color', type: 'color' },
+  { path: 'theme.surface', label: 'Card color', type: 'color' },
+  { path: 'theme.text', label: 'Text color on cards', type: 'color' },
+  { path: 'theme.pageText', label: 'Page text color (over the background)', type: 'color' },
+  { path: 'theme.titleColor', label: 'Title color', type: 'color' },
+  { path: 'theme.subtitleColor', label: 'Subtitle color', type: 'color' },
+  { path: 'theme.formTitleColor', label: 'Form heading color', type: 'color' },
+  { path: 'theme.radius', label: 'Corner roundness (px)', type: 'number', min: 0, max: 30 },
+  { path: 'theme.headingFont', label: 'Heading font', type: 'select', opts: 'fonts' },
+  { path: 'theme.bodyFont', label: 'Body font', type: 'select', opts: 'fonts' },
+  { type: 'fonts' },
+
+  { group: 'Content', path: 'content.title', label: 'Title', type: 'text' },
+  { path: 'content.subtitle', label: 'Subtitle', type: 'text' },
+  { path: 'content.dateLine', label: 'Date and time line', type: 'text' },
+  { path: 'content.venue', label: 'Venue', type: 'text' },
+  { path: 'content.address', label: 'Address', type: 'text' },
+  { path: 'content.note', label: 'Footer note (one line per row)', type: 'textarea' },
+  { path: 'content.formTitle', label: 'Form heading', type: 'text' },
+  { path: 'content.buttonText', label: 'Save button text', type: 'text' },
+  { type: 'image' },
+
+  { group: 'Layout', path: 'layout.panelSide', label: 'Form panel position', type: 'select', opts: ['left', 'right'] },
+  { path: 'layout.animation', label: 'Background animation', type: 'select', opts: ['none', 'snow', 'stars'] },
+  { path: 'layout.showStats', label: 'Show statistics column on the page', type: 'check' },
+  { path: 'layout.showDetails', label: 'Show participant names and details on the page (uncheck to show totals only)', type: 'check' },
+  { path: 'layout.pageSize', label: 'Rows per page', type: 'select', opts: ['10', '25', '50'], num: true },
+  { path: 'layout.passcode', label: 'Backend passcode', type: 'text' },
+
+  { group: 'Form fields', path: 'fields.first.visible', label: 'Show "First name" field', type: 'check' },
+  { path: 'fields.first.label', label: 'First name: label', type: 'text' },
+  { path: 'fields.last.visible', label: 'Show "Last name" field', type: 'check' },
+  { path: 'fields.last.label', label: 'Last name: label', type: 'text' },
+  { path: 'fields.section.visible', label: 'Show "Section" field', type: 'check' },
+  { path: 'fields.section.label', label: 'Section: label', type: 'text' },
+  { path: 'fields.bus.visible', label: 'Show "Bus pick-up" field', type: 'check' },
+  { path: 'fields.bus.label', label: 'Bus pick-up: label', type: 'text' },
+
+  { group: 'Sections and bus stops', path: 'sections', label: 'Sections (one per line)', type: 'textarea',
+    from: arr => arr.join('\n'), to: parseLines },
+  { path: 'buses', label: 'Bus stops: "Name | seats allotted" (leave seats blank for no bus)', type: 'textarea',
+    from: arr => arr.map(b => b.allotted == null ? b.name : `${b.name} | ${b.allotted}`).join('\n'),
+    to: parseBuses, hint: 'Example: Harbour Plaza Resort City, TSW | 54' }
+];
+
+let cfg, regs, auth = false, page = 1, search = '', pageSize = 10, bgMode = null;
+let toastTimer;
+
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function parseLines(v) { return v.split('\n').map(s => s.trim()).filter(Boolean); }
+function parseBuses(v) {
+  return parseLines(v).map(line => {
+    const [name, seats] = line.split('|').map(x => x.trim());
+    const n = parseInt(seats, 10);
+    return { name, allotted: isNaN(n) ? null : n };
+  });
+}
+function deepMerge(a, b) {
+  for (const k in b) {
+    if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) a[k] = deepMerge(a[k] || {}, b[k]);
+    else a[k] = b[k];
+  }
+  return a;
+}
+function getPath(o, p) { return p.split('.').reduce((x, k) => x?.[k], o); }
+function setPath(o, p, v) {
+  const keys = p.split('.');
+  const last = keys.pop();
+  keys.reduce((x, k) => x[k], o)[last] = v;
+}
+let serverOk = false;
+const memCache = {};
+
+async function connectServer() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (!r.ok) return false;
+    const state = await r.json();
+    memCache[KEY_CFG] = state.settings && Object.keys(state.settings).length ? state.settings : {};
+    memCache[KEY_REG] = Array.isArray(state.registrations) ? state.registrations : [];
+    serverOk = true;
+    return true;
+  } catch (e) { return false; }
+}
+
+function loadJSON(key, fallback) {
+  if (serverOk && key in memCache) return memCache[key];
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+
+function store(key, value) {
+  memCache[key] = value;
+  if (!serverOk) {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch (e) { toast('Could not save in this browser'); }
+    return;
+  }
+  const url = key === KEY_CFG ? '/api/config' : '/api/registrations';
+  fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(value)
+  })
+    .then(r => { if (!r.ok) throw new Error(r.status); })
+    .catch(() => toast('Could not save to the server. Check the connection.'));
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function csvCell(s) { return `"${String(s ?? '').replace(/"/g, '""')}"`; }
+
+/* ---------- Rendering ---------- */
+
+function applyTheme() {
+  const r = document.documentElement.style;
+  r.setProperty('--primary', cfg.theme.primary);
+  r.setProperty('--accent', cfg.theme.accent);
+  r.setProperty('--bg', cfg.theme.bg);
+  r.setProperty('--surface', cfg.theme.surface);
+  r.setProperty('--text', cfg.theme.text);
+  r.setProperty('--radius', cfg.theme.radius + 'px');
+  r.setProperty('--font-head', `'${cfg.theme.headingFont}', serif`);
+  r.setProperty('--font-body', `'${cfg.theme.bodyFont}', sans-serif`);
+  r.setProperty('--page-text', cfg.theme.pageText);
+  const darkBg = isDarkColor(cfg.theme.bg);
+  r.setProperty('--btn-top-bg', darkBg ? '#ffffff' : '#1d2b1e');
+  r.setProperty('--btn-top-fg', darkBg ? '#1d2b1e' : '#ffffff');
+  r.setProperty('--title-color', cfg.theme.titleColor);
+  r.setProperty('--subtitle-color', cfg.theme.subtitleColor);
+  r.setProperty('--form-title-color', cfg.theme.formTitleColor);
+  $('app').classList.toggle('panel-right', cfg.layout.panelSide === 'right');
+  $('app').classList.toggle('no-stats', !cfg.layout.showStats);
+  applyBackground();
+}
+
+function isDarkColor(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return true;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+}
+function applyBackground() {
+  const mode = cfg.layout.animation;
+  const box = $('snow');
+  box.hidden = mode === 'none';
+  if (mode === bgMode) return;
+  bgMode = mode;
+  box.innerHTML = '';
+  if (mode === 'none') return;
+  box.className = 'snow ' + (mode === 'stars' ? 'stars' : 'snow-mode');
+  const isStars = mode === 'stars';
+  const glyphs = isStars ? ['★', '✦', '·'] : ['❄', '✦', '•'];
+  const count = isStars ? 40 : 22;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = Math.random() * 100 + '%';
+    if (isStars) {
+      s.style.top = Math.random() * 100 + '%';
+      s.style.fontSize = (6 + Math.random() * 10) + 'px';
+      s.style.animationDuration = (2 + Math.random() * 3) + 's';
+      s.style.animationDelay = (-Math.random() * 4) + 's';
+    } else {
+      s.style.fontSize = (8 + Math.random() * 12) + 'px';
+      s.style.animationDuration = (12 + Math.random() * 16) + 's';
+      s.style.animationDelay = (-Math.random() * 20) + 's';
+    }
+    box.appendChild(s);
+  }
+}
+
+function renderContent() {
+  const c = cfg.content;
+  document.title = c.title;
+  $('ev-title').textContent = c.title;
+  $('ev-sub').textContent = c.subtitle;
+  $('ev-date').textContent = c.dateLine;
+  $('ev-venue').textContent = c.venue;
+  $('ev-addr').textContent = c.address;
+  $('ev-note').innerHTML = c.note.split('\n').map(esc).join('<br>');
+  $('form-title').textContent = c.formTitle;
+  $('save-btn').textContent = c.buttonText;
+
+  const hero = $('hero');
+  if (c.image) { hero.src = c.image; hero.hidden = false; $('hero-ph').hidden = true; }
+  else { hero.hidden = true; $('hero-ph').hidden = true; }
+}
+
+function fillSelect(el, items, placeholder) {
+  const cur = el.value;
+  el.innerHTML = `<option value="">- ${esc(placeholder)} -</option>` +
+    items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  if (items.includes(cur)) el.value = cur;
+}
+
+function renderForm() {
+  const F = cfg.fields;
+  ['first', 'last', 'section', 'bus'].forEach(k => {
+    $('fg-' + k).hidden = !F[k].visible;
+    $('lb-' + k).textContent = F[k].label;
+  });
+  $('f-first').placeholder = F.first.label;
+  $('f-last').placeholder = F.last.label;
+  fillSelect($('f-section'), cfg.sections, F.section.label);
+  fillSelect($('f-bus'), cfg.buses.map(b => b.name), F.bus.label);
+}
+
+function renderTableHeads() {
+  const F = cfg.fields;
+  $('th-last').textContent = F.last.label;
+  $('th-first').textContent = F.first.label;
+  $('th-section').textContent = F.section.label;
+  $('th-bus').textContent = F.bus.label;
+  $('tbl').classList.toggle('no-section', !F.section.visible);
+  $('tbl').classList.toggle('no-bus', !F.bus.visible);
+}
+
+function renderCount() { $('count').textContent = regs.length; }
+
+function filteredRegs() {
+  const q = search.trim().toLowerCase();
+  return regs
+    .filter(r => !q || [r.first, r.last, r.section, r.bus, r.date].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first));
+}
+
+function pageList(p, n) {
+  if (n <= 7) return Array.from({ length: n }, (_, i) => i + 1);
+  const keep = [...new Set([1, 2, n - 1, n, p - 1, p, p + 1])].filter(x => x >= 1 && x <= n).sort((a, b) => a - b);
+  const out = [];
+  keep.forEach((x, i) => { if (i && x - keep[i - 1] > 1) out.push('…'); out.push(x); });
+  return out;
+}
+
+function renderTable() {
+  if (!cfg.layout.showDetails) {
+    const total = `Total participants: ${regs.length}`;
+    $('rows').innerHTML = `<tr><td colspan="5" class="empty">${total}</td></tr>`;
+    $('info').textContent = total;
+    $('pages').innerHTML = '';
+    return;
+  }
+  const list = filteredRegs();
+  const n = Math.max(1, Math.ceil(list.length / pageSize));
+  if (page > n) page = n;
+  const start = (page - 1) * pageSize;
+  const slice = list.slice(start, start + pageSize);
+
+  $('rows').innerHTML = slice.length
+    ? slice.map(r => `<tr><td>${esc(r.last)}</td><td>${esc(r.first)}</td><td class="c-section">${esc(r.section)}</td><td class="c-bus">${esc(r.bus)}</td><td>${esc(r.date)}</td></tr>`).join('')
+    : `<tr><td colspan="5" class="empty">${search ? 'No matches found.' : 'No registrations yet. Fill in the form to add the first one.'}</td></tr>`;
+
+  $('info').textContent = list.length
+    ? `Showing ${start + 1} to ${start + slice.length} of ${list.length} entries`
+    : 'Showing 0 entries';
+
+  $('pages').innerHTML =
+    `<button class="pg" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Previous</button>` +
+    pageList(page, n).map(p => p === '…'
+      ? '<span class="gap">…</span>'
+      : `<button class="pg ${p === page ? 'on' : ''}" data-page="${p}">${p}</button>`).join('') +
+    `<button class="pg" data-page="${page + 1}" ${page >= n ? 'disabled' : ''}>Next</button>`;
+}
+
+function renderStats() {
+  const F = cfg.fields;
+  $('sec-stats').hidden = !F.section.visible;
+  $('bus-stats').hidden = !F.bus.visible;
+
+  const secRows = cfg.sections.map(s => {
+    const n = regs.filter(r => r.section === s).length;
+    return `<div class="stat-row"><span>${esc(s)}</span><span>${n}</span></div>`;
+  }).join('');
+  $('sec-stats').innerHTML =
+    `<div class="stat-head"><span>Statistics (by ${esc(F.section.label)})</span><span>Count</span></div>` +
+    secRows +
+    `<div class="stat-row total"><span>Total</span><span>${regs.length}</span></div>`;
+
+  const busRows = cfg.buses.map(b => {
+    const n = regs.filter(r => r.bus === b.name).length;
+    const over = b.allotted != null && n > b.allotted;
+    return `<div class="stat-row"><span>${esc(b.name)}</span><span class="${over ? 'over' : ''}">${n}</span><span>${b.allotted == null ? 'N/A' : b.allotted}</span></div>`;
+  }).join('');
+  $('bus-stats').innerHTML =
+    `<div class="stat-head"><span>Statistics (${esc(F.bus.label)})</span><span>Count</span><span>Allotted</span></div>` +
+    busRows +
+    `<div class="stat-row total"><span>Total</span><span>${regs.length}</span><span></span></div>`;
+}
+
+function renderAll() {
+  applyTheme();
+  renderContent();
+  renderTableHeads();
+  renderForm();
+  renderCount();
+  renderTable();
+  renderStats();
+}
+
+/* ---------- Registration form ---------- */
+
+function setFormMsg(text, kind) {
+  const m = $('form-msg');
+  m.textContent = text;
+  m.className = 'msg ' + (kind || '');
+}
+
+$('reg-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const F = cfg.fields;
+  const raw = {
+    first: $('f-first').value.trim(),
+    last: $('f-last').value.trim(),
+    section: $('f-section').value,
+    bus: $('f-bus').value
+  };
+  const vals = {};
+  for (const k of Object.keys(raw)) vals[k] = F[k].visible ? raw[k] : '';
+
+  const missing = ['first', 'last', 'section', 'bus'].find(k => F[k].visible && !vals[k]);
+  if (missing) return setFormMsg(`Please fill in: ${F[missing].label}`, 'err');
+
+  if (vals.first && vals.last &&
+      regs.some(r => r.first.toLowerCase() === vals.first.toLowerCase() && r.last.toLowerCase() === vals.last.toLowerCase())) {
+    return setFormMsg(`${vals.first} ${vals.last} is already registered.`, 'err');
+  }
+
+  regs.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...vals, date: today() });
+  store(KEY_REG, regs);
+  e.target.reset();
+  setFormMsg('Entry saved. Thank you!', 'ok');
+  page = 1;
+  renderAll();
+});
+
+$('search').addEventListener('input', e => { search = e.target.value; page = 1; renderTable(); });
+$('page-size').addEventListener('change', e => { pageSize = Number(e.target.value); page = 1; renderTable(); });
+$('pages').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]');
+  if (!b || b.disabled) return;
+  page = Number(b.dataset.page);
+  renderTable();
+});
+
+/* ---------- Backend ---------- */
+
+function openAdmin() {
+  $('overlay').classList.add('open');
+  if (auth) renderEditor(); else renderLogin();
+}
+function closeAdmin() { $('overlay').classList.remove('open'); }
+
+function renderLogin() {
+  $('sheet').innerHTML = `
+    <h2>Backend</h2>
+    <p>Enter the passcode to edit the theme, layout, form fields and statistics of this page.</p>
+    <label for="pc">Passcode</label>
+    <input id="pc" type="password" style="max-width:280px">
+    <div class="actions">
+      <button class="btn" data-act="unlock" type="button">Unlock</button>
+      <button class="btn alt" data-act="close" type="button">Close</button>
+    </div>
+    <p class="msg" id="pc-msg"></p>`;
+  setTimeout(() => $('pc')?.focus(), 0);
+}
+
+function imageBoxHTML() {
+  const img = cfg.content.image || '';
+  const url = img.startsWith('data:') ? '' : img;
+  return `
+    <div class="upload-box">
+      <label>Top image (shown above the title)</label>
+      ${img ? `<img class="thumb" src="${esc(img)}" alt="">` : '<p class="hint">No image yet.</p>'}
+      <div class="upload-row">
+        <input type="file" id="hero-file" accept="image/*">
+        <button class="btn alt" data-act="remove-image" type="button">Remove image</button>
+      </div>
+      <label for="hero-url">Or paste an image link</label>
+      <input type="text" id="hero-url" value="${esc(url)}">
+      <p class="hint">Uploaded images are resized automatically so the page stays fast.</p>
+    </div>`;
+}
+
+function fieldHTML(f, i) {
+  if (f.type === 'image') return `<div id="img-box">${imageBoxHTML()}</div>`;
+  if (f.type === 'fonts') return `<div id="font-box">${fontBoxHTML()}</div>`;
+  const raw = getPath(cfg, f.path);
+  const val = f.from ? f.from(raw) : raw;
+  const id = 'ed' + i;
+  if (f.type === 'check') {
+    return `<label class="check"><input type="checkbox" data-i="${i}" ${val ? 'checked' : ''}> ${esc(f.label)}</label>`;
+  }
+  let input;
+  if (f.type === 'color') {
+    input = `<input type="color" id="${id}" data-i="${i}" value="${esc(val)}">`;
+  } else if (f.type === 'number') {
+    input = `<input type="number" id="${id}" data-i="${i}" min="${f.min}" max="${f.max}" value="${esc(val)}">`;
+  } else if (f.type === 'select') {
+    input = `<select id="${id}" data-i="${i}">` +
+      (f.opts === 'fonts' ? fontNames() : f.opts).map(o => `<option value="${esc(o)}" ${String(o) === String(val) ? 'selected' : ''}>${esc(o)}</option>`).join('') +
+      `</select>`;
+  } else if (f.type === 'textarea') {
+    input = `<textarea id="${id}" data-i="${i}">${esc(val)}</textarea>`;
+    if (f.hint) input += `<p class="hint">${esc(f.hint)}</p>`;
+  } else {
+    input = `<input type="text" id="${id}" data-i="${i}" value="${esc(val)}">`;
+  }
+  return `<label for="${id}">${esc(f.label)}</label>` + input;
+}
+
+function editorHTML() {
+  let html = '';
+  let group = null;
+  FIELDS.forEach((f, i) => {
+    if (f.group && f.group !== group) {
+      group = f.group;
+      html += `<h3 class="sec-title">${esc(group)}</h3>`;
+    }
+    html += fieldHTML(f, i);
+  });
+  return html;
+}
+
+function statsPanelHTML() {
+  const F = cfg.fields;
+  const total = regs.length;
+  const noBus = cfg.buses.filter(b => b.allotted == null).reduce((s, b) => s + regs.filter(r => r.bus === b.name).length, 0);
+  const pct = n => total ? Math.round(n / total * 100) + '%' : '0%';
+
+  const secTable = F.section.visible ? `
+    <div class="table-wrap"><div class="table-scroll"><table>
+      <thead><tr><th>${esc(F.section.label)}</th><th>Count</th><th>Share</th></tr></thead>
+      <tbody>${cfg.sections.map(s => {
+        const n = regs.filter(r => r.section === s).length;
+        return `<tr><td>${esc(s)}</td><td>${n}</td><td>${pct(n)}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div></div>` : '<p class="hint">The section field is hidden on the form.</p>';
+
+  const busTable = F.bus.visible ? `
+    <div class="table-wrap"><div class="table-scroll"><table>
+      <thead><tr><th>${esc(F.bus.label)}</th><th>Count</th><th>Allotted</th><th>Status</th></tr></thead>
+      <tbody>${cfg.buses.map(b => {
+        const n = regs.filter(r => r.bus === b.name).length;
+        let status = '-';
+        if (b.allotted != null) status = n > b.allotted ? `Over by ${n - b.allotted}` : `${b.allotted - n} seats left`;
+        return `<tr><td>${esc(b.name)}</td><td>${n}</td><td>${b.allotted == null ? 'N/A' : b.allotted}</td><td>${status}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div></div>` : '<p class="hint">The bus field is hidden on the form.</p>';
+
+  return `
+    <div class="kpis">
+      <div class="kpi"><b>${total}</b><span>Total registrations</span></div>
+      <div class="kpi"><b>${total - noBus}</b><span>Taking the bus</span></div>
+      <div class="kpi"><b>${noBus}</b><span>Not taking the bus</span></div>
+    </div>
+    <div class="stats-grid" style="margin-top:12px">
+      <div>${secTable}</div>
+      <div>${busTable}</div>
+    </div>
+    <h3 class="sec-title">Export</h3>
+    <div class="actions" style="margin-top:4px">
+      <label style="margin:0">Choose export
+        <select id="csv-mode" style="width:auto">
+          <option value="summary">Statistics summary</option>
+          <option value="participants">Full participant list</option>
+        </select>
+      </label>
+      <button class="btn" data-act="download-csv" type="button">Download CSV</button>
+      <button class="btn alt" data-act="copy-csv" type="button">Copy text</button>
+      ${serverOk ? '<a class="btn alt" href="/api/backup" download style="text-decoration:none">Full backup (JSON)</a>' : ''}
+    </div>
+    <p class="hint">If the download button does not start a file in your viewer, use Copy text and paste it into a spreadsheet.</p>
+    <textarea id="csv-out" class="csv" readonly>${esc(csvText('summary'))}</textarea>`;
+}
+
+function csvText(mode) {
+  const F = cfg.fields;
+  const total = regs.length;
+  if (mode === 'participants') {
+    const rows = [[F.last.label, F.first.label, F.section.label, F.bus.label, 'Registration date']];
+    [...regs].sort((a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first))
+      .forEach(r => rows.push([r.last, r.first, r.section, r.bus, r.date]));
+    return rows.map(r => r.map(csvCell).join(',')).join('\n');
+  }
+  const lines = [];
+  lines.push([F.section.label, 'Count', 'Share'].map(csvCell).join(','));
+  cfg.sections.forEach(s => {
+    const n = regs.filter(r => r.section === s).length;
+    lines.push([s, n, total ? Math.round(n / total * 100) + '%' : '0%'].map(csvCell).join(','));
+  });
+  lines.push(['Total', total, ''].map(csvCell).join(','));
+  lines.push('');
+  lines.push([F.bus.label, 'Count', 'Allotted', 'Remaining'].map(csvCell).join(','));
+  cfg.buses.forEach(b => {
+    const n = regs.filter(r => r.bus === b.name).length;
+    const remaining = b.allotted == null ? 'N/A' : b.allotted - n;
+    lines.push([b.name, n, b.allotted == null ? 'N/A' : b.allotted, remaining].map(csvCell).join(','));
+  });
+  return lines.join('\n');
+}
+
+function renderEditor() {
+  $('sheet').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2>Backend</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn alt" data-act="logout" type="button">Log out</button>
+        <button class="btn alt" data-act="close" type="button">Close</button>
+      </div>
+    </div>
+    <p>Change the theme, layout, form fields and content, then save. The registration page updates straight away.</p>
+    <p class="hint">${serverOk ? 'Storage: saved to the database on the server (registration.db).' : 'Storage: this browser only. Run server.py to save to the database.'}</p>
+    ${editorHTML()}
+    <div class="actions">
+      <button class="btn" data-act="save" type="button">Save changes</button>
+      <button class="btn alt" data-act="reset" type="button">Reset to defaults</button>
+    </div>
+    <h3 class="sec-title">Statistics of participants</h3>
+    <div id="ed-stats">${statsPanelHTML()}</div>
+    <h3 class="sec-title">Registrations (${regs.length})</h3>
+    <div id="ed-regs">${regsHTML()}</div>
+    <div class="actions">
+      <button class="btn danger" data-act="clear" type="button">Delete all registrations</button>
+    </div>`;
+}
+
+function regsHTML() {
+  if (!regs.length) return '<p>No registrations yet.</p>';
+  const rows = [...regs]
+    .sort((a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first))
+    .map(r => `<tr>
+      <td>${esc(r.last)}, ${esc(r.first)}</td><td>${esc(r.section)}</td><td>${esc(r.bus)}</td><td>${esc(r.date)}</td>
+      <td><button class="btn danger" data-act="delete" data-id="${esc(r.id)}" type="button" style="padding:5px 10px">Delete</button></td>
+    </tr>`).join('');
+  return `<div class="table-wrap"><div class="table-scroll"><table>
+    <thead><tr><th>Name</th><th>Section</th><th>Bus</th><th>Date</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+
+function refreshStatsAndRegs() {
+  $('ed-stats').innerHTML = statsPanelHTML();
+  $('ed-regs').innerHTML = regsHTML();
+}
+
+function saveEditor() {
+  FIELDS.forEach((f, i) => {
+    if (f.type === 'image' || f.type === 'fonts') return;
+    const el = document.querySelector(`[data-i="${i}"]`);
+    if (!el) return;
+    let raw = f.type === 'check' ? el.checked : el.value;
+    if (f.type === 'number') raw = parseInt(raw, 10) || 0;
+    if (f.num) raw = Number(raw);
+    setPath(cfg, f.path, f.to ? f.to(raw) : raw);
+  });
+  const url = $('hero-url') ? $('hero-url').value.trim() : '';
+  if (url) cfg.content.image = url;
+  else if (cfg.content.image && !cfg.content.image.startsWith('data:')) cfg.content.image = '';
+
+  store(KEY_CFG, cfg);
+  pageSize = Number(cfg.layout.pageSize) || 10;
+  $('page-size').value = String(pageSize);
+  renderAll();
+  refreshStatsAndRegs();
+  toast('Changes saved');
+}
+
+const BUILTIN_FONTS = ['Cinzel', 'Playfair Display', 'Cormorant Garamond', 'Nunito', 'Lato', 'Inter'];
+function fontNames() { return [...BUILTIN_FONTS, ...cfg.customFonts.map(f => f.name)]; }
+function readDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+async function registerFont(name, data) {
+  try {
+    const face = new FontFace(name, `url(${data})`);
+    await face.load();
+    document.fonts.add(face);
+    return true;
+  } catch (e) { return false; }
+}
+async function loadCustomFonts() {
+  for (const f of cfg.customFonts) await registerFont(f.name, f.data);
+  applyTheme();
+}
+function fontBoxHTML() {
+  const rows = cfg.customFonts.map(f => `<div class="font-row"><span style='font-family:"${f.name}"'>${esc(f.name)}: Aa Bb 123</span><button class="btn danger" data-act="remove-font" data-name="${esc(f.name)}" type="button">Remove</button></div>`).join('');
+  return `<div class="upload-box">
+    <label>Custom fonts</label>
+    ${rows || '<p class="hint">No custom fonts yet.</p>'}
+    <label for="font-name">Font name (shown in the font lists)</label>
+    <input type="text" id="font-name" placeholder="e.g. My Brand Font">
+    <div class="upload-row">
+      <input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2">
+      <button class="btn" data-act="add-font" type="button">Add font</button>
+    </div>
+    <p class="hint">Accepted: TTF, OTF, WOFF, WOFF2. Keep each file under 1.5 MB.</p>
+  </div>`;
+}
+function refreshFontSelects() {
+  const names = fontNames();
+  if (!names.includes(cfg.theme.headingFont)) cfg.theme.headingFont = 'Cinzel';
+  if (!names.includes(cfg.theme.bodyFont)) cfg.theme.bodyFont = 'Nunito';
+  ['theme.headingFont', 'theme.bodyFont'].forEach(path => {
+    const i = FIELDS.findIndex(f => f.path === path);
+    const el = document.querySelector(`[data-i="${i}"]`);
+    if (!el) return;
+    el.innerHTML = names.map(n => `<option value="${esc(n)}" ${n === getPath(cfg, path) ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  });
+  store(KEY_CFG, cfg);
+  applyTheme();
+}
+async function addFontFromEditor() {
+  const file = $('font-file') && $('font-file').files[0];
+  if (!file) return toast('Choose a font file first');
+  if (file.size > 1.5 * 1024 * 1024) return toast('Font file is over 1.5 MB');
+  const typed = $('font-name') ? $('font-name').value : '';
+  const name = (typed || file.name.replace(/\.[^.]+$/, '')).replace(/['"\\<>;]/g, '').trim();
+  if (!name) return toast('Enter a font name');
+  const data = await readDataURL(file);
+  cfg.customFonts = cfg.customFonts.filter(f => f.name !== name).concat({ name, data });
+  store(KEY_CFG, cfg);
+  const ok = await registerFont(name, data);
+  $('font-box').innerHTML = fontBoxHTML();
+  refreshFontSelects();
+  toast(ok ? `Font "${name}" added` : 'This file could not be read as a font');
+}
+
+function resizeImage(file, max = 1400) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+function download(name, text) {
+  const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function twoClick(btn, fn) {
+  if (btn.dataset.armed) return fn();
+  btn.dataset.armed = '1';
+  const old = btn.textContent;
+  btn.textContent = 'Click again to confirm';
+  setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 4000);
+}
+
+$('sheet').addEventListener('change', async e => {
+  if (e.target.id === 'csv-mode') {
+    $('csv-out').value = csvText(e.target.value);
+    return;
+  }
+  if (e.target.id === 'hero-file') {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      cfg.content.image = await resizeImage(file);
+      store(KEY_CFG, cfg);
+      renderContent();
+      $('img-box').innerHTML = imageBoxHTML();
+      toast('Image uploaded');
+    } catch (err) {
+      toast('Could not read that image');
+    }
+  }
+});
+
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  switch (b.dataset.act) {
+    case 'logout':
+      auth = false;
+      renderLogin();
+      break;
+    case 'close': closeAdmin(); break;
+    case 'unlock':
+      if ($('pc').value === cfg.layout.passcode) { auth = true; renderEditor(); }
+      else $('pc-msg').textContent = 'Wrong passcode.';
+      break;
+    case 'save': saveEditor(); break;
+    case 'add-font': addFontFromEditor(); break;
+    case 'remove-font':
+      cfg.customFonts = cfg.customFonts.filter(f => f.name !== b.dataset.name);
+      store(KEY_CFG, cfg);
+      $('font-box').innerHTML = fontBoxHTML();
+      refreshFontSelects();
+      toast('Font removed');
+      break;
+    case 'remove-image':
+      cfg.content.image = '';
+      store(KEY_CFG, cfg);
+      renderContent();
+      $('img-box').innerHTML = imageBoxHTML();
+      toast('Image removed');
+      break;
+    case 'download-csv': {
+      const mode = $('csv-mode').value;
+      download(mode === 'participants' ? 'participants.csv' : 'statistics.csv', csvText(mode));
+      break;
+    }
+    case 'copy-csv': {
+      const t = $('csv-out');
+      t.removeAttribute('readonly');
+      t.select();
+      t.setAttribute('readonly', '');
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      toast(ok ? 'Copied to clipboard' : 'Press Ctrl+C (or Cmd+C) to copy the selected text');
+      break;
+    }
+    case 'reset':
+      twoClick(b, () => {
+        cfg = structuredClone(DEFAULTS);
+        store(KEY_CFG, cfg);
+        pageSize = cfg.layout.pageSize;
+        renderAll();
+        renderEditor();
+        toast('Defaults restored');
+      });
+      break;
+    case 'clear':
+      twoClick(b, () => {
+        regs = [];
+        store(KEY_REG, regs);
+        renderAll();
+        renderEditor();
+        toast('All registrations deleted');
+      });
+      break;
+    case 'delete':
+      regs = regs.filter(r => r.id !== b.dataset.id);
+      store(KEY_REG, regs);
+      renderAll();
+      refreshStatsAndRegs();
+      break;
+  }
+});
+
+$('sheet').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'pc') $('sheet').querySelector('[data-act="unlock"]').click();
+});
+$('open-admin').addEventListener('click', openAdmin);
+
+// Show the Backend button only when the link ends in /admin (or contains #admin or ?admin)
+function updateAdminVisibility() {
+  const on = /\/admin\/?$/i.test(location.pathname) || /(^|[?&#])admin\b/i.test(location.search + location.hash);
+  $('topbar').hidden = !on;
+}
+updateAdminVisibility();
+window.addEventListener('hashchange', updateAdminVisibility);
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeAdmin(); });
+
+/* ---------- Init ---------- */
+
+(async () => {
+  await connectServer();
+  cfg = deepMerge(structuredClone(DEFAULTS), loadJSON(KEY_CFG, {}));
+  regs = loadJSON(KEY_REG, []);
+  pageSize = Number(cfg.layout.pageSize) || 10;
+  $('page-size').value = String(pageSize);
+  renderAll();
+  loadCustomFonts();
+})();
+</script>
+</body>
+</html>
